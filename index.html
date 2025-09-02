@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Celestial - Honkai: Star Rail</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0c0c1e, #1a1a3a, #2d2d5c);
+            overflow: hidden;
+            position: relative;
+            color: #e0e0ff;
+        }
+        
+        .cosmic-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+            }
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            z-index: 1;
+        }
+        
+        .login-box {
+            background: rgba(20, 20, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(90, 70, 255, 0.3);
+            border: 1px solid rgba(120, 100, 255, 0.2);
+            overflow: hidden;
+            position: relative;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards 0.5s;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo-icon {
+            font-size: 50px;
+            color: #7aa2ff;
+            margin-bottom: 15px;
+            display: inline-block;
+            text-shadow: 0 0 15px rgba(122, 162, 255, 0.7);
+            animation: pulse 3s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px rgba(122, 162, 255, 0.7); }
+            50% { text-shadow: 0 0 20px rgba(122, 162, 255, 1); }
+            100% { text-shadow: 0 0 10px rgba(122, 162, 255, 0.7); }
+        }
+        
+        .logo h2 {
+            color: #e0e0ff;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .logo p {
+            color: #a0a0e0;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: none;
+            background: rgba(30, 30, 60, 0.7);
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+            color: #e0e0ff;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(90, 70, 255, 0.3);
+        }
+        
+        .input-group input:focus {
+            background: rgba(40, 40, 80, 0.7);
+            border-color: #7aa2ff;
+            box-shadow: 0 0 15px rgba(122, 162, 255, 0.3);
+        }
+        
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 15px;
+            color: #7aa2ff;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus + i {
+            color: #b892ff;
+            transform: scale(1.2);
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .remember-forgot label {
+            color: #a0a0e0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .remember-forgot input {
+            margin-right: 8px;
+            accent-color: #7aa2ff;
+        }
+        
+        .remember-forgot a {
+            color: #7aa2ff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .remember-forgot a:hover {
+            color: #b892ff;
+            text-decoration: underline;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: linear-gradient(135deg, #5a46ff, #7aa2ff);
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(122, 162, 255, 0.4);
+            background: linear-gradient(135deg, #6a56ff, #8ab2ff);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #a0a0e0;
+            font-size: 14px;
+        }
+        
+        .register-link a {
+            color: #7aa2ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .register-link a:hover {
+            color: #b892ff;
+            text-decoration: underline;
+        }
+        
+        .social-login {
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .social-login p {
+            color: #a0a0e0;
+            margin-bottom: 15px;
+            position: relative;
+            font-size: 14px;
+        }
+        
+        .social-login p::before,
+        .social-login p::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: rgba(160, 160, 224, 0.3);
+        }
+        
+        .social-login p::before {
+            left: 0;
+        }
+        
+        .social-login p::after {
+            right: 0;
+        }
+        
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .social-icons a {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(30, 30, 60, 0.7);
+            color: #7aa2ff;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(90, 70, 255, 0.3);
+        }
+        
+        .social-icons a:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, #5a46ff, #7aa2ff);
+            color: white;
+            box-shadow: 0 5px 15px rgba(122, 162, 255, 0.3);
+        }
+        
+        .error {
+            animation: shake 0.5s linear;
+            border: 1px solid #ff4757 !important;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .success {
+            border: 1px solid #2ed573 !important;
+        }
+        
+        .message {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s forwards;
+            font-size: 14px;
+        }
+        
+        .error-message {
+            background: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+        
+        .success-message {
+            background: rgba(46, 213, 115, 0.1);
+            color: #2ed573;
+            border: 1px solid rgba(46, 213, 115, 0.3);
+        }
+        
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+            
+            .logo h2 {
+                font-size: 24px;
+            }
+            
+            .input-group input {
+                padding: 12px 12px 12px 45px;
+            }
+            
+            .remember-forgot {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        .glow-effect {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(90, 70, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: -1;
+            animation: moveGlow 10s infinite alternate;
+        }
+        
+        @keyframes moveGlow {
+            0% {
+                transform: translate(-100px, -100px);
+            }
+            100% {
+                transform: translate(100px, 100px);
+            }
+        }
+        
+        .scan-line {
+            position: absolute;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(122, 162, 255, 0.7), transparent);
+            top: 0;
+            left: 0;
+            animation: scan 3s linear infinite;
+            display: none;
+        }
+        
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+        
+        .character-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(30, 30, 60, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(90, 70, 255, 0.3);
+        }
+        
+        .character-badge img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5a46ff, #7aa2ff);
+        }
+        
+        .character-badge span {
+            color: #a0a0e0;
+            font-size: 14px;
+        }
+        
+        .path-element {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(30, 30, 60, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(90, 70, 255, 0.3);
+        }
+        
+        .path-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #5a46ff, #7aa2ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+        
+        .path-name {
+            color: #a0a0e0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .stellar-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            background: linear-gradient(90deg, transparent, rgba(122, 162, 255, 0.3), transparent);
+            padding: 8px 0;
+            font-size: 14px;
+            color: #7aa2ff;
+            animation: bannerGlow 3s infinite alternate;
+        }
+        
+        @keyframes bannerGlow {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-particles" id="particles"></div>
+    <div class="stars" id="stars"></div>
+    <div class="glow-effect"></div>
+    
+    <div class="stellar-banner">
+        <i class="fas fa-star"></i> Bienvenido al Express Celestial <i class="fas fa-star"></i>
+    </div>
+    
+    <div class="character-badge">
+        <div class="character-avatar"></div>
+        <span>Trailblazer - Nv. 65</span>
+    </div>
+    
+    <div class="path-element">
+        <div class="path-icon"><i class="fas fa-fist-raised"></i></div>
+        <span class="path-name">Destrucción</span>
+    </div>
+    
+    <div class="container">
+        <div class="login-box">
+            <div class="scan-line" id="scanLine"></div>
+            
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h2>Honkai: Star Rail</h2>
+                <p>Iniciar sesión en el Express Celestial</p>
+            </div>
+            
+            <div id="errorMessage" class="message error-message">
+                <i class="fas fa-exclamation-circle"></i> Credenciales incorrectas
+            </div>
+            
+            <div id="successMessage" class="message success-message">
+                <i class="fas fa-check-circle"></i> ¡Acceso autorizado al Express!
+            </div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="ID de Trailblazer" required>
+                    <i class="fas fa-user-astronaut"></i>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="password" placeholder="Contraseña estelar" required>
+                    <i class="fas fa-key"></i>
+                </div>
+                
+                <div class="remember-forgot">
+                    <label>
+                        <input type="checkbox" id="remember"> Recordar acceso
+                    </label>
+                    <a href="#">¿Olvidaste tu contraseña?</a>
+                </div>
+                
+                <button type="submit" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Abordar el Express
+                </button>
+                
+                <div class="register-link">
+                    ¿Nuevo en el Express? <a href="#">Registrar cuenta estelar</a>
+                </div>
+                
+                <div class="social-login">
+                    <p>o conectarse con</p>
+                    <div class="social-icons">
+                        <a href="#" title="HoyoVerse"><i class="fas fa-infinity"></i></a>
+                        <a href="#" title="PlayStation"><i class="fab fa-playstation"></i></a>
+                        <a href="#" title="Xbox"><i class="fab fa-xbox"></i></a>
+                        <a href="#" title="PC"><i class="fas fa-desktop"></i></a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 25; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const size = Math.random() * 5 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = `${Math.random() * 100}%`;
+            
+            particle.style.animationDuration = `${Math.random() * 20 + 15}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            
+            particle.style.opacity = Math.random() * 0.7 + 0.1;
+            
+            const colors = ['rgba(122, 162, 255,', 'rgba(184, 146, 255,', 'rgba(255, 255, 255,'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.background = `${randomColor} ${Math.random() * 0.5 + 0.3})`;
+            
+            particlesContainer.appendChild(particle);
+        }
+        
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            
+            star.style.animationDuration = `${Math.random() * 5 + 3}s`;
+            star.style.animationDelay = `${Math.random() * 5}s`;
+            
+            star.style.opacity = Math.random() * 0.7 + 0.1;
+            
+            starsContainer.appendChild(star);
+        }
+        
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const scanLine = document.getElementById('scanLine');
+        
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            scanLine.style.display = 'block';
+            
+            setTimeout(() => {
+                scanLine.style.display = 'none';
+                
+                if (username === 'Trailblazer' && password === 'Astral') {
+                    showSuccess('¡Acceso autorizado al Express Celestial!');
+                    
+                    setTimeout(() => {
+                        alert('¡Bienvenido/a bordo, Trailblazer!');
+                    }, 1500);
+                } else {
+                    showError('Credenciales incorrectas. Usa: Trailblazer / Astral');
+                }
+            }, 1500);
+        });
+        
+        function showError(message) {
+            errorMessage.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+            
+            document.getElementById('username').classList.add('error');
+            document.getElementById('password').classList.add('error');
+            
+            setTimeout(() => {
+                document.getElementById('username').classList.remove('error');
+                document.getElementById('password').classList.remove('error');
+            }, 500);
+        }
+        
+        function showSuccess(message) {
+            successMessage.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            
+            document.getElementById('username').classList.add('success');
+            document.getElementById('password').classList.add('success');
+            
+            setTimeout(() => {
+                document.getElementById('username').classList.remove('success');
+                document.getElementById('password').classList.remove('success');
+            }, 1500);
+        }
+        
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.querySelector('i').style.color = '#b892ff';
+                this.parentElement.querySelector('i').style.transform = 'scale(1.2)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.querySelector('i').style.color = '#7aa2ff';
+                this.parentElement.querySelector('i').style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
